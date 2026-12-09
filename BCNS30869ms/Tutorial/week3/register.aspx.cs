@@ -1,21 +1,28 @@
-﻿using System;
+﻿using Antlr.Runtime.Tree;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using System.Web.UI;
-using System.Web.UI.WebControls;
-
+using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Configuration;
+using System.Net.Mail;
+using System.Net.NetworkInformation;
+using System.Security.Cryptography;
+using System.Text;
+using System.Web;
 using System.Web.Configuration;
+using System.Web.UI;
+using System.Web.UI.WebControls;
 
 namespace BCNS30869ms.Tutorial.week3
 {
     public partial class register : System.Web.UI.Page
     {
 
-        private string _conString =
-WebConfigurationManager.ConnectionStrings["MoviesCS"].ConnectionString;
+        private string _conString = WebConfigurationManager.ConnectionStrings["MoviesCS"].ConnectionString;
         protected void Page_Load(object sender, EventArgs e)
         {
             rvdob.MinimumValue = DateTime.Now.AddYears(-45).ToShortDateString();
@@ -42,19 +49,109 @@ WebConfigurationManager.ConnectionStrings["MoviesCS"].ConnectionString;
 
         protected void btnSubmit_Click(object sender, EventArgs e)
         {
-            lblmsg.Text = "You have successfully registered, pls check your email to activate your account.";
-            lblmsg.ForeColor = System.Drawing.Color.Green;
-
+            
 
             if (Page.IsValid) // check if the page is valid
             {
-                Response.Redirect("~/default.aspx");
+
+                string filen = "avatar.jpg";
+                //Check whether the fileupload contains a file
+                if ( fupProfilepic.HasFile )
+                {
+                    if (CheckFileType(fupProfilepic.FileName))
+                    {
+                        filen = Path.GetFileName(fupProfilepic.PostedFile.FileName);
+                        fupProfilepic.PostedFile.SaveAs(Server.MapPath("~/Images/") +
+                        filen);
+                    }
+                }
+                // Create Connection
+                SqlConnection con = new SqlConnection(_conString);
+                // Create Command
+                SqlCommand scmd = new SqlCommand();
+                scmd.CommandType = CommandType.Text;
+                scmd.Connection = con;
+                //create a parameterized query for the username
+
+                scmd.Parameters.AddWithValue("@un", txtusername.Text.Trim());
+
+                //search for username from tbluser
+                scmd.CommandText = "SELECT * FROM tbluser where username=@un";
+
+
+                //Create DataReader
+                SqlDataReader dr;
+                con.Open();
+                dr = scmd.ExecuteReader();
+                //Check if username already exists in the DB
+                if (dr.HasRows)
+                {
+                    lblmsg.Text = "Username Already Exist, Please Choose Another";
+                    lblmsg.ForeColor = System.Drawing.Color.Red;
+                    txtusername.Focus();
+                }
+                else
+                {
+                    //Ensure the DataReader is closed
+
+                    dr.Close();
+
+                    string gender = "";
+                    if (radMr.Checked == true)
+                    {
+                        gender = "M";
+                    }
+                    else
+                    {
+                        gender = "F";
+                    }
+
+                    string strDate = txtdob.Text;
+                    //DateTime dt = Convert.ToDateTime(strDate);
+                    // Create another Command object for the insert statement
+                    SqlCommand icmd = new SqlCommand();
+                    icmd.Connection = con;
+                    icmd.CommandText = @"INSERT INTO tbluser(firstname, lastname,
+               gender, country_id, street, mobilenum, DOB, imageurl, email, username, pwd, status) VALUES(@firstname, @lastname, @gender, @country, @street, @mob,@dob, @imgname, @email, @username, @pwd, @status)";
+                icmd.Parameters.AddWithValue("@firstname", txtfname.Text);
+                    icmd.Parameters.AddWithValue("@lastname", txtlname.Text);
+                    icmd.Parameters.AddWithValue("@gender", gender);
+                    //retrieve the country dropdown list value
+                    icmd.Parameters.AddWithValue("@country", ddlcountry.SelectedValue);
+                    icmd.Parameters.AddWithValue("@street", txtstreet.Text);
+                    icmd.Parameters.AddWithValue("@mob", txtmob.Text);
+                    icmd.Parameters.AddWithValue("@dob", strDate);
+                    icmd.Parameters.AddWithValue("@imgname", filen);
+                    icmd.Parameters.AddWithValue("@email", txtemail.Text);
+                    icmd.Parameters.AddWithValue("@username", txtusername.Text);
+                    //add a method to hash your password
+                    icmd.Parameters.AddWithValue("@pwd", txtpassword.Text);
+                    //set the status to active or inactive
+                    icmd.Parameters.AddWithValue("@status", chk1agreement.Checked);
+
+                    icmd.CommandType = CommandType.Text;
+                    icmd.ExecuteNonQuery();
+                    //call the sendemail method
+                    con.Close();
+                    Response.Redirect("~/Tutorial/week5/login");
+                }
+
             }
         }
 
         protected void btnClear_Click(object sender, EventArgs e)
         {
-            lblmsg.Text = "";
+            txtfname.Text = "";
+            txtlname.Text = "";
+            txtdob.Text = "";
+            ddlcountry.SelectedIndex = 0;
+            txtstreet.Text = "";
+            txtmob.Text = "";
+            txtemail.Text = "";
+            txtusername.Text = "";
+            txtpassword.Text = "";
+            txtconfirmpassword.Text = "";
+            chk1agreement.Checked = false;
         }
 
         protected void txtafavmovies_TextChanged(object sender, EventArgs e)
@@ -104,6 +201,26 @@ WebConfigurationManager.ConnectionStrings["MoviesCS"].ConnectionString;
                         ddlcountry.DataBind();
                     }
                 }
+            }
+        }
+
+
+        //check file format before uploading
+        bool CheckFileType(string fileName)
+        {
+            string ext = Path.GetExtension(fileName);
+            switch (ext.ToLower())
+            {
+                case ".gif":
+                    return true;
+                case ".png":
+                    return true;
+                case ".jpg":
+                    return true;
+                case ".jpeg":
+                    return true;
+                default:
+                    return false;
             }
         }
 

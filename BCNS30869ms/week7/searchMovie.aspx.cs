@@ -29,9 +29,11 @@ WebConfigurationManager.ConnectionStrings["MoviesCS"].ConnectionString;
  cmd.CommandType = CommandType.Text;
  //create the movieid parameter
 
- //assign the parameter to the sql statement
- cmd.CommandText = "SELECT * FROM tblMovies where movie_id=" +
-txtmovieid.Text;
+            cmd.Parameters.AddWithValue("@mid", txtmovieid.Text.Trim());
+
+ cmd.CommandText = "SELECT * FROM tblMovies where movie_id=@mid";
+
+
  SqlDataAdapter da = new SqlDataAdapter(cmd);
  //Create a DataTable
  DataTable dt = new DataTable();

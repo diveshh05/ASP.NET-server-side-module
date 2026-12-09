@@ -203,7 +203,7 @@
                     </div>
                     <div class="modal-body">
 
-                        <user:Login id="ucadminlogin" runat="server" />
+                        <user:Login id="ucadminlogin" validationGroup="admingroup" runat="server" />
 
                         <br />
                         <asp:Label ID="lblmsg" runat="server"></asp:Label>

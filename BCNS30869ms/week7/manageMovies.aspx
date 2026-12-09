@@ -23,7 +23,7 @@ a Category</asp:Label>
             <asp:Label runat="server"
                 CssClass="col-md-2 col-form-label"></asp:Label>
             <div class="col-md-8">
-                <asp:TextBox runat="server" ID="txtMovieId" Visible="true"
+                <asp:TextBox runat="server" ID="txtMovieId" Visible="false"
                     CssClass="form-control" />
             </div>
         </div>
@@ -91,13 +91,13 @@ Office Totals</asp:Label>
         </div>
         <div class="form-group row justify-content-center">
             <div class="offset-md-2 col-md-8">
-                <asp:Button runat="server" ID="btnAddmovies" Text="Add Movie"
+                <asp:Button runat="server" ID="btnAddmovies" OnClick="btnAddmovies_Click" Text="Add Movie"
                     CssClass="btn btn-block btn-outline-primary" />
-                <asp:Button runat="server" ID="btnupdate" Text="Update Movie"
+                <asp:Button runat="server" ID="btnupdate" OnClick="btnupdate_Click" Text="Update Movie"
                     Visible="false" CssClass="btn btn-block btn-outline-primary" />
-                <asp:Button runat="server" ID="btndelete" Text="Delete Movie"
+                <asp:Button runat="server" ID="btndelete" OnClick="btndelete_Click" Text="Delete Movie"
                     Visible="false" CssClass="btn btn-block btn-outline-primary" />
-                <asp:Button runat="server" ID="btncancel" Text="Cancel"
+                <asp:Button runat="server" ID="btncancel" OnClick="btncancel_Click" Text="Cancel"
                     Visible="false" CssClass="btn btn-block btn-outline-primary" />
                 <asp:Label ID="lblMsg" runat="server" Text=""></asp:Label>
             </div>
@@ -105,7 +105,7 @@ Office Totals</asp:Label>
     </div>
     <hr />
     <asp:GridView ID="gvs" AutoGenerateColumns="false" CssClass="border-0"
-        ClientIDMode="Static" Width="800" runat="server">
+        ClientIDMode="Static" Width="800" AllowPaging="true" PageSize="2" OnPageIndexChanging="gvs_PageIndexChanging" OnSelectedIndexChanged="gvs_SelectedIndexChanged" DataKeyNames="Movie_Id" runat="server">
         <HeaderStyle BackColor="Black" ForeColor="White" Font-Bold="true"
             Height="30" />
         <AlternatingRowStyle BackColor="#f5f5f5" />
@@ -124,6 +124,11 @@ Office Totals</asp:Label>
                 </ItemTemplate>
             </asp:TemplateField>
             <%-- add an imagefield here to display the poster--%>
+            <asp:ImageField DataImageUrlField="Poster"
+                DataImageUrlFormatString="~/images/{0}" HeaderText="Poster"
+                SortExpression="Poster"
+                ControlStyle-Width="100" />
+
         </Columns>
     </asp:GridView>
 
