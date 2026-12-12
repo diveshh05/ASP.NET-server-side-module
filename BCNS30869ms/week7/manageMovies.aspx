@@ -95,7 +95,7 @@ Office Totals</asp:Label>
                     CssClass="btn btn-block btn-outline-primary" />
                 <asp:Button runat="server" ID="btnupdate" OnClick="btnupdate_Click" Text="Update Movie"
                     Visible="false" CssClass="btn btn-block btn-outline-primary" />
-                <asp:Button runat="server" ID="btndelete" OnClick="btndelete_Click" Text="Delete Movie"
+                <asp:Button runat="server" ID="btndelete" OnClick="btndelete_Click" OnClientClick="return confirm('Are you sure you want to delete this movie?');" Text="Delete Movie"
                     Visible="false" CssClass="btn btn-block btn-outline-primary" />
                 <asp:Button runat="server" ID="btncancel" OnClick="btncancel_Click" Text="Cancel"
                     Visible="false" CssClass="btn btn-block btn-outline-primary" />

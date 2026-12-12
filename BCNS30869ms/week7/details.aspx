@@ -36,7 +36,7 @@
 
             <asp:CommandField 
                 ControlStyle-CssClass="btn btn-success fa-pull-right m-1" 
-                ShowDelete="True" ShowEdit="True" ShowSelect="True"/>
+                ShowDeleteButton="True" ShowEditButton="True" ShowSelectButton="True"/>
 
 
         </Fields>

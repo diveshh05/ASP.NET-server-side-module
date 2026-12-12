@@ -50,7 +50,7 @@ WebConfigurationManager.ConnectionStrings["MoviesCS"].ConnectionString;
 
         }
 
-        protected void GridView_PageIndexChanging(Object sender,
+        protected void GrdView1_PageIndexChanging(Object sender,
 GridViewPageEventArgs e)
         {
             GrdView1.PageIndex = e.NewPageIndex;

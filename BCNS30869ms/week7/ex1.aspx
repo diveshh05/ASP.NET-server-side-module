@@ -37,7 +37,7 @@
                 <asp:HyperLinkField
                     DataTextField="Moviename"
                     DataNavigateUrlFields="Movie_ID"
-                    DataNavigateUrlFormatString="~/Tutorial/week7/details.aspx?id={0}"
+                    DataNavigateUrlFormatString="~/week7/details.aspx?id={0}"
                     HeaderText="Read More" />
 
             </Columns>

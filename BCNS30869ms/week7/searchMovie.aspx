@@ -30,7 +30,7 @@
             </div>
         </div>
         <div class="col-lg-5 offset-lg-1">
-            <asp:GridView ID="gvs" runat="server" CellPadding="10"
+            <asp:GridView ID="gvs" runat="server" AutoGenerateColumns="false" CellPadding="10"
                 CssClass="border border-0 mt-4 bg-light" HeaderStyle-HorizontalAlign="Center">
 
 
@@ -53,7 +53,7 @@
                     <asp:HyperLinkField
                         DataTextField="Moviename"
                         DataNavigateUrlFields="Movie_ID"
-                        DataNavigateUrlFormatString="~/Tutorial/week7/details.aspx?id={0}"
+                        DataNavigateUrlFormatString="~/week7/details.aspx?id={0}"
                         HeaderText="Read More" />
 
                 </Columns>

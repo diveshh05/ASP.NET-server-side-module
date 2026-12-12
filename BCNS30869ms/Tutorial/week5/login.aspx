@@ -30,7 +30,7 @@
 
 
             <div class="my-3">
-                <asp:Button runat="server" Text="sign In"
+                <asp:Button runat="server" ID="btnLogin" Text="sign In" OnClick="btnLogin_Click"
                     CssClass="col-12 btn btn-outline-success btn-lg" />
             </div>
             <p>
@@ -39,6 +39,10 @@
 an account yet? Join now"
                     CausesValidation="false" CssClass="btn btn-warning" /><br />
             </p>
+
+
+            <asp:Label ID="lblmsg" runat="server"></asp:Label>
+
         </div>
     </div>
 

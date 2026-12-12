@@ -237,7 +237,7 @@
             <div class="mb-3">
                 <asp:Label runat="server"
                     CssClass="form-label">Password</asp:Label>
-                <asp:TextBox runat="server" ID="txtpassword" 
+                <asp:TextBox runat="server" ID="txtpassword" TextMode="Password"
                     CssClass="form-control"/>
 
                
@@ -283,8 +283,8 @@
         </fieldset>
         <fieldset>
             <div class="mb-3">
-                <asp:Button ID="btnSubmit" OnClick="btnSubmit_Click" runat="server" CssClass="btn btn-outline-primary btn-block" CausesValidation="false" Text="Register" />
-                <asp:Button ID="btnClear" OnClick="btnClear_Click" runat="server" CssClass="btn btn-outline-danger btn-block"
+                <asp:Button ID="btnSubmit" OnClick="btnSubmit_Click" runat="server" CssClass="btn btn-outline-primary btn-block" Text="Register" />
+                <asp:Button ID="btnClear" CausesValidation="false" OnClick="btnClear_Click" runat="server" CssClass="btn btn-outline-danger btn-block"
                     Text="Clear All" />
                 <br />
                 <asp:Label ID="lblmsg" runat="server" Text=""></asp:Label>

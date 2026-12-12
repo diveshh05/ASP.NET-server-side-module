@@ -1,4 +1,5 @@
 ﻿using Antlr.Runtime.Tree;
+using BCNS30869ms.Tutorial.week5;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -89,6 +90,8 @@ namespace BCNS30869ms.Tutorial.week3
                     lblmsg.Text = "Username Already Exist, Please Choose Another";
                     lblmsg.ForeColor = System.Drawing.Color.Red;
                     txtusername.Focus();
+                    dr.Close();
+                    con.Close();
                 }
                 else
                 {
@@ -125,13 +128,14 @@ namespace BCNS30869ms.Tutorial.week3
                     icmd.Parameters.AddWithValue("@email", txtemail.Text);
                     icmd.Parameters.AddWithValue("@username", txtusername.Text);
                     //add a method to hash your password
-                    icmd.Parameters.AddWithValue("@pwd", txtpassword.Text);
+                    icmd.Parameters.AddWithValue("@pwd", PasswordHelper.HashPassword(txtpassword.Text));
                     //set the status to active or inactive
                     icmd.Parameters.AddWithValue("@status", chk1agreement.Checked);
 
                     icmd.CommandType = CommandType.Text;
                     icmd.ExecuteNonQuery();
                     //call the sendemail method
+                    sendemail();
                     con.Close();
                     Response.Redirect("~/Tutorial/week5/login");
                 }
@@ -221,6 +225,55 @@ namespace BCNS30869ms.Tutorial.week3
                     return true;
                 default:
                     return false;
+            }
+        }
+
+        //Sending an email to notify and welcome user
+        private void sendemail()
+        {
+            string filen = "avatar.jpg";
+            //Check whether the fileupload contains a file
+            if (fupProfilepic.HasFile)
+            {
+                if (CheckFileType(fupProfilepic.FileName))
+                {
+                    filen = Path.GetFileName(fupProfilepic.PostedFile.FileName);
+                }
+            }
+            SmtpSection smtpSection =
+           (SmtpSection)ConfigurationManager.GetSection("system.net/mailSettings/smtp");
+            using (MailMessage m = new MailMessage(smtpSection.From, txtemail.Text.Trim()))
+            {
+                SmtpClient sc = new SmtpClient();
+                try
+                {
+                    m.Subject = "This is a Test Mail";
+                    m.IsBodyHtml = true;
+                    StringBuilder msgBody = new StringBuilder();
+                    msgBody.Append("Dear " + txtusername.Text + ", your registration is successful, thank you for signing up...");
+                    //msgBody.Append(txtbody.Text.Trim());
+                    m.Attachments.Add(new Attachment(Server.MapPath("~/Images/") + filen));
+                    msgBody.Append("<a href='https://" + HttpContext.Current.Request.Url.Authority + "/Tutorial/week5/login'>Click " +
+                        "here to login to...</ a > ");
+                   
+
+
+
+                    m.Body = msgBody.ToString();
+                    sc.Host = smtpSection.Network.Host;
+                    sc.EnableSsl = smtpSection.Network.EnableSsl;
+                    NetworkCredential networkCred = new
+                   NetworkCredential(smtpSection.Network.UserName, smtpSection.Network.Password);
+                    sc.UseDefaultCredentials = smtpSection.Network.DefaultCredentials;
+                    sc.Credentials = networkCred;
+                    sc.Port = smtpSection.Network.Port;
+                    sc.Send(m);
+                    Response.Write("Email Sent successfully");
+ }
+                catch (Exception ex)
+                {
+                    Response.Write(ex.Message);
+                }
             }
         }
 

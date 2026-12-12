@@ -29,7 +29,15 @@ WebConfigurationManager.ConnectionStrings["MoviesCS"].ConnectionString;
  cmd.CommandType = CommandType.Text;
  //create the movieid parameter
 
-            cmd.Parameters.AddWithValue("@mid", txtmovieid.Text.Trim());
+            //create the movieid parameter (stop if the box is empty or not a number)
+            int movieId;
+            if (!int.TryParse(txtmovieid.Text.Trim(), out movieId))
+            {
+                gvs.DataSource = null;
+                gvs.DataBind();
+                return;
+            }
+            cmd.Parameters.AddWithValue("@mid", movieId);
 
  cmd.CommandText = "SELECT * FROM tblMovies where movie_id=@mid";
 

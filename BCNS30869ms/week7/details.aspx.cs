@@ -26,13 +26,18 @@ WebConfigurationManager.ConnectionStrings["MoviesCS"].ConnectionString;
 
         private void getMovielist()
         {
-            int qs = Convert.ToInt32(Request.QueryString["id"]);
+            int qs;
+            if (!int.TryParse(Request.QueryString["id"], out qs))
+            {
+                return; // no valid ?id= in the URL, nothing to show
+            }
 
             // Create Connection
             SqlConnection con = new SqlConnection(_conString);
             // Create Command
             SqlCommand scmd = new SqlCommand();
-            scmd.CommandText = "SELECT * FROM tblMovies where movieid = " + qs;
+            scmd.CommandText = "SELECT * FROM tblMovies WHERE movie_id = @id";
+            scmd.Parameters.AddWithValue("@id", qs);
             scmd.Connection = con;
             // Create DataAdapter (Refer to slide 8)
 
